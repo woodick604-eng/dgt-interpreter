@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Firebase
+firebase-debug.log
+.firebase/
+functions/node_modules/
+
+# OS
+.DS_Store
+Thumbs.db

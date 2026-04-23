@@ -1,0 +1,28 @@
+{
+  "hosting": {
+    "public": "frontend",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "function": "interpret_function"
+      }
+    ]
+  },
+  "functions": [
+    {
+      "source": "backend",
+      "runtime": "python312",
+      "codebase": "default",
+      "ignore": [
+        "venv",
+        ".git",
+        "__pycache__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+fastapi
+firebase-functions
+google-generativeai
+pillow
+python-multipart
+pypdfium2

@@ -1,0 +1,30 @@
+{
+  "casuistica_01": {
+    "nombre": "Alarma Pérdida Vigencia",
+    "descripcion": "El conductor tiene una alarma de pérdida de vigencia por agotamiento de puntos.",
+    "fundamento_legal": ["Art. 384 Código Penal", "Art. 47 LSV"],
+    "razonamiento_estandar": "La pérdida de vigencia por puntos requiere notificación fehaciente. Si no hay notificación, es infracción administrativa. Si la hay, es DELITO.",
+    "procedimiento": ["Verificar estado de notificación en VECO.", "Si notificado: Citación judicial.", "Si no notificado: Notificar en el acto."]
+  },
+  "casuistica_02": {
+    "nombre": "Sanción cumplida sin curso de reeducación",
+    "descripcion": "Periodo de suspensión finalizado pero falta el curso TARC.",
+    "fundamento_legal": ["Art. 1 RGCOND", "Art. 77.k LSV"],
+    "razonamiento_estandar": "El cumplimiento del tiempo no habilita automáticamente. Conducir sin curso tras suspensión judicial/administrativa es infracción MUY GRAVE.",
+    "procedimiento": ["Denuncia administrativa 500€.", "Inmovilización del vehículo."]
+  },
+  "casuistica_03": {
+    "nombre": "Pérdida vigencia edictal",
+    "descripcion": "Pérdida de vigencia notificada a través del TESTRA/TEU.",
+    "fundamento_legal": ["Art. 384 CP", "Instrucción 1/2006 Fiscalía"],
+    "razonamiento_estandar": "La notificación edictal es válida a efectos penales según jurisprudencia reciente si se han agotado las vías ordinarias.",
+    "procedimiento": ["Actuación como investigado no detenido.", "Retirada física del permiso."]
+  },
+  "casuistica_04": {
+    "nombre": "Suspensión Judicial",
+    "descripcion": "Privación del derecho a conducir por sentencia judicial.",
+    "fundamento_legal": ["Art. 384.1 Código Penal"],
+    "razonamiento_estandar": "Quebrantamiento de condena. Siempre es DELITO si la suspensión está vigente.",
+    "procedimiento": ["Detención o citación según gravedad.", "Informe al juzgado sentenciador."]
+  }
+}

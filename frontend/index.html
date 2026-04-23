@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atenea VECO - Intèrpret Mossos d'Esquadra</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="login-active">
+    <div id="login-screen" class="login-overlay">
+        <div class="login-card">
+            <div class="logo">
+                <h1>Atenea<span> VECO</span></h1>
+            </div>
+            <p>Accés restringit a la Unitat de Trànsit</p>
+            <div class="version-tag">v26.4.22 Build | @5085 Mossos</div>
+            <div class="form-group">
+                <input type="password" id="password-input" placeholder="Contrasenya d'accés">
+                <button class="btn-primary" id="login-btn">Accedir</button>
+            </div>
+            <p id="login-error" class="error-msg hidden">Contrasenya incorrecta. Intenta-ho de nou.</p>
+        </div>
+    </div>
+
+    <div class="app-container hidden" id="main-app">
+        <header>
+            <div class="logo">
+                <span class="badge">VISION</span>
+                <h1>Atenea<span> VECO</span></h1>
+            </div>
+            <p class="subtitle">Unitat de Trànsit - Mossos d'Esquadra</p>
+            <div class="agent-tag">@5085 Mossos | v26.4.22</div>
+        </header>
+
+        <main>
+            <section class="upload-section" id="upload-area">
+                <div class="upload-card" id="drop-zone">
+                    <div class="icon">📄</div>
+                    <h3>Anàlisi Forense de VECO</h3>
+                    <p>Arrossega una captura (.png, .jpg) o un fitxer **PDF** aquí</p>
+                    <input type="file" id="file-input" accept="application/pdf,image/*" hidden>
+                    <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
+                    <div class="disclaimer-box">
+                        <span class="icon-small">⚠️</span>
+                        <p><strong>AVÍS DE SEGURETAT:</strong> Per protecció de dades (LOPD), <strong>no pugis dades personals</strong> (noms, DNI o domicilis). S'aplicarà anonimització automàtica sobre el document, però la responsabilitat de la informació compartida recau en l'usuari.</p>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="document.getElementById('camera-input').click()">📸 Foto VECO</button>
+                        <button class="btn-primary-alt" onclick="document.getElementById('file-input').click()">📁 PDF / Fitxer</button>
+                        <button class="btn-primary-alt" id="paste-manual-btn">📋 Enganxar</button>
+                    </div>
+                    <p class="hint">També pots prémer <strong>Ctrl + V</strong> directament</p>
+                    <div id="file-preview" class="hidden">
+                        <div id="file-indicator" class="file-indicator">
+                            <span id="file-name-display"></span>
+                        </div>
+                        <button class="btn-secondary" id="analyze-btn">Analitzar</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="results-section hidden" id="results-area">
+                <div class="status-bar">
+                    <span id="casuistica-badge" class="badge-large"></span>
+                    <span id="calificacion-badge" class="badge-large"></span>
+                </div>
+
+                <div class="grid">
+                    <div class="card reasoning">
+                        <h3><span class="icon">⚖️</span> Raonament Jurídic</h3>
+                        <div id="razonamiento" class="content"></div>
+                    </div>
+
+                    <div class="card fundaments">
+                        <h3><span class="icon">📚</span> Fonament Legal</h3>
+                        <ul id="fundament-list" class="tag-list"></ul>
+                    </div>
+
+                    <div class="card steps">
+                        <h3><span class="icon">⚡</span> Passos d'Actuació</h3>
+                        <ol id="steps-list" class="ordered-list"></ol>
+                    </div>
+
+                    <div class="card observations">
+                        <h3><span class="icon">📝</span> Observacions Butlletí</h3>
+                        <div class="copy-box">
+                            <div id="observaciones"></div>
+                            <button class="btn-copy" onclick="copyText('observaciones')">Copiar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="risk-indicator">
+                    <span>Risc Penal:</span>
+                    <strong id="riesgo-penal"></strong>
+                </div>
+
+                <div class="card history-card" style="margin-top: 1.5rem;">
+                    <h3><span class="icon">🔍</span> Historial i Cursos</h3>
+                    <div id="historial-text" class="content"></div>
+                </div>
+
+                <div class="action-buttons" style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button class="btn-primary" onclick="window.print()" style="flex: 1;">📄 Informe PDF</button>
+                    <button class="btn-restart" onclick="resetApp()" style="flex: 1; margin-top: 0;">🔄 Nova Anàlisi</button>
+                </div>
+            </section>
+
+            <div id="loading" class="loading-overlay hidden" style="display: none;">
+                <div class="spinner"></div>
+                <p class="loading-title">Processant Captures...</p>
+                <div class="loading-steps">
+                    <p>🔒 Anonimitzant dades sensibles...</p>
+                    <p>🧠 Aplicant intel·ligència forense...</p>
+                    <p>⚖️ Verificant casuística legal...</p>
+                </div>
+                <p class="loading-timer">Aquest procés pot trigar entre 30 i 60 segons</p>
+            </div>
+        </main>
+    </div> <!-- End main-app -->
+    <script type="module" src="app.js?v=10"></script>
+</body>
+</html>
