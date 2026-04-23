@@ -67,7 +67,7 @@ def redact_image(content: bytes, model):
     img.save(buf, format="PNG")
     return buf.getvalue()
 
-@https_fn.on_request(secrets=["GEMINI_API_KEY"], memory=options.MemoryOption.GB_4, timeout_sec=180)
+@https_fn.on_request(secrets=["GEMINI_API_KEY"], memory=options.MemoryOption.GB_4, timeout_sec=240)
 def interpret_function(req: https_fn.Request) -> https_fn.Response:
     if req.method == "OPTIONS":
         headers = {
@@ -147,9 +147,12 @@ def interpret_function(req: https_fn.Request) -> https_fn.Response:
         context_str = f"\nDOCUMENTS DE SUPORT TROBATS:\n{rag_context}" if rag_context else ""
         
         # 3. Final Multi-Image Analysis
-        prompt = f"{SYSTEM_PROMPT}\n{context_str}\nInterpreta la pantalla VECO ja anonimitzada basant-te en TOTES les imatges aportades:"
+        # Ensure we use the proper generation config for HTML to JSON safety
         final_resp = model.generate_content([prompt] + redacted_parts,
-                                              generation_config={"response_mime_type": "application/json"})
+                                              generation_config={
+                                                  "response_mime_type": "application/json",
+                                                  "temperature": 0.1
+                                              })
         
         # Cleanup before responding
         del redacted_parts

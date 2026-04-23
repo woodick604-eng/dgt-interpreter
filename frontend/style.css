@@ -349,18 +349,7 @@ li {
     cursor: pointer;
 }
 
-.risk-indicator {
-    text-align: center;
-    padding: 1rem;
-    background: #1e293b;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-}
-
-.risk-indicator strong {
-    font-size: 1.5rem;
-    margin-left: 1rem;
-}
+/* Risk indicator removed */
 
 .btn-restart {
     width: 100%;
@@ -467,10 +456,10 @@ li {
     header h1 { color: black !important; -webkit-text-fill-color: black !important; }
     header p { color: black !important; }
     .badge, .badge-large { border: 1px solid black; color: black !important; background: white !important; }
-    .risk-indicator { font-size: 14pt; margin-top: 1rem; border-top: 2px solid black; padding-top: 5px; color: black !important; }
-    #riesgo-penal { color: black !important; font-weight: bold; }
-    .history-card { border: 2px solid #000; margin-top: 1rem; }
+    /* Risk indicator removed from print */
+    .history-card { border: 2px solid #000; margin-top: 1rem; page-break-inside: avoid; }
     pre, .content, p, li { color: black !important; white-space: pre-wrap !important; word-break: break-word !important; }
+    .card { page-break-inside: avoid; }
 }
 
 .copy-box {

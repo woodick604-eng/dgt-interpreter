@@ -132,9 +132,16 @@ analyzeBtn.addEventListener('click', async (e) => {
     const formData = new FormData();
     
     // Resize images before sending
-    const resizedFiles = await Promise.all(currentFiles.map(async file => {
-        if (!file.type.startsWith('image/')) return file;
-        return new Promise(resolve => {
+    const resizedFiles = [];
+    console.log("Starting image resizing for", currentFiles.length, "files");
+    
+    for (const file of currentFiles) {
+        if (!file.type.startsWith('image/')) {
+            resizedFiles.push(file);
+            continue;
+        }
+        
+        const resized = await new Promise((resolve, reject) => {
             const img = new Image();
             img.onload = () => {
                 const canvas = document.createElement('canvas');
@@ -153,12 +160,15 @@ analyzeBtn.addEventListener('click', async (e) => {
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0, width, height);
                 canvas.toBlob(blob => {
+                    URL.revokeObjectURL(img.src);
                     resolve(new File([blob], file.name, { type: 'image/jpeg' }));
                 }, 'image/jpeg', 0.85);
             };
+            img.onerror = () => reject(new Error("Error carregant la imatge per redimensionar"));
             img.src = URL.createObjectURL(file);
         });
-    }));
+        resizedFiles.push(resized);
+    }
 
     resizedFiles.forEach(file => {
         formData.append('file', file);
@@ -257,12 +267,6 @@ function displayResults(data) {
     
     const histEl = document.getElementById('historial-text');
     histEl.innerText = data.historial_permiso || "No s'han detectat antecedents rellevants.";
-
-    const riskEl = document.getElementById('riesgo-penal');
-    riskEl.innerText = data.riesgo_penal;
-    if (data.riesgo_penal === 'ALT') riskEl.style.color = '#ef4444';
-    else if (data.riesgo_penal === 'MITJÀ') riskEl.style.color = '#facc15';
-    else riskEl.style.color = '#22c55e';
 }
 
 window.resetApp = function() {
