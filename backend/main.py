@@ -67,7 +67,7 @@ def redact_image(content: bytes, model):
     img.save(buf, format="PNG")
     return buf.getvalue()
 
-@https_fn.on_request(secrets=["GEMINI_API_KEY"], memory=options.MemoryOption.GB_4, timeout_sec=240)
+@https_fn.on_request(secrets=["GEMINI_API_KEY"], memory=options.MemoryOption.GB_4, timeout_sec=240, region="us-central1")
 def interpret_function(req: https_fn.Request) -> https_fn.Response:
     if req.method == "OPTIONS":
         headers = {
@@ -95,9 +95,7 @@ def interpret_function(req: https_fn.Request) -> https_fn.Response:
         if not files:
             return https_fn.Response(json.dumps({"error": "No s'han rebut fitxers"}), status=400, headers=headers, mimetype="application/json")
         
-        redacted_parts = []
-        
-        # Process files SEQUENTIALLY to keep memory usage low
+        raw_parts = []
         for file in files:
             try:
                 content = file.read()
@@ -106,56 +104,44 @@ def interpret_function(req: https_fn.Request) -> https_fn.Response:
                 if mime == "application/pdf" or file.filename.lower().endswith(".pdf"):
                     import pypdfium2 as pdfium
                     pdf = pdfium.PdfDocument(content)
-                    for page_idx in range(len(pdf)):
+                    # Only first 3 pages to prevent OOM
+                    for page_idx in range(min(3, len(pdf))):
                         page = pdf[page_idx]
-                        # Scale 1.5 instead of 2 to save memory
-                        bitmap = page.render(scale=1.5)
+                        bitmap = page.render(scale=1.0) # Lower scale
                         pil_img = bitmap.to_pil()
+                        # Resize to 1024 max for safety
+                        pil_img.thumbnail((1024, 1024))
                         buf = io.BytesIO()
-                        pil_img.save(buf, format="PNG")
-                        img_bytes = buf.getvalue()
-                        
-                        redacted = redact_image(img_bytes, model)
-                        redacted_parts.append({"mime_type": "image/png", "data": redacted})
-                        
-                        # Explicitly clear some memory
-                        del bitmap, pil_img, buf, img_bytes
+                        pil_img.save(buf, format="JPEG", quality=70) # Lower quality
+                        raw_parts.append({"mime_type": "image/jpeg", "data": buf.getvalue()})
+                        del bitmap, pil_img, buf
                 else:
-                    redacted = redact_image(content, model)
-                    redacted_parts.append({"mime_type": "image/png", "data": redacted})
-                
-                # Help GC
+                    img = Image.open(io.BytesIO(content))
+                    img.thumbnail((1024, 1024))
+                    buf = io.BytesIO()
+                    img.save(buf, format="JPEG", quality=70)
+                    raw_parts.append({"mime_type": "image/jpeg", "data": buf.getvalue()})
+                    del img, buf
                 del content
             except Exception as e:
-                print(f"Error processing individual file: {e}")
+                print(f"Error processing file: {e}")
                 continue
         
-        if not redacted_parts:
+        if not raw_parts:
              return https_fn.Response(json.dumps({"error": "No s'han pogut processar les imatges"}), status=400, headers=headers, mimetype="application/json")
 
-        # 1. Multi-Image Classification
-        class_prompt = "Identifica la casuística de Mossos de estas capturas combinadas:"
-        class_resp = model.generate_content([class_prompt] + redacted_parts)
-        
-        # 2. RAG
-        # Using a safer approach for text extraction
-        tag_text = ""
-        try: tag_text = class_resp.text
-        except: pass
-        
-        rag_context = get_rag_text(tag_text)
+        # Get RAG context based on a quick scan if needed, or just include flowchart
+        rag_context = get_rag_text("VECO DGT")
         context_str = f"\nDOCUMENTS DE SUPORT TROBATS:\n{rag_context}" if rag_context else ""
         
-        # 3. Final Multi-Image Analysis
-        # Ensure we use the proper generation config for HTML to JSON safety
-        final_resp = model.generate_content([prompt] + redacted_parts,
+        # ONE SINGLE CALL to avoid double timeout risk
+        prompt = f"{SYSTEM_PROMPT}\n{context_str}\nInterpreta les captures de VECO adjuntes. IMPORTANT: Ignora noms i DNI (PII) per seguretat."
+        
+        final_resp = model.generate_content([prompt] + raw_parts,
                                               generation_config={
                                                   "response_mime_type": "application/json",
                                                   "temperature": 0.1
                                               })
-        
-        # Cleanup before responding
-        del redacted_parts
         
         return https_fn.Response(final_resp.text, status=200, headers=headers, mimetype="application/json")
     

@@ -147,7 +147,7 @@ analyzeBtn.addEventListener('click', async (e) => {
                 const canvas = document.createElement('canvas');
                 let width = img.width;
                 let height = img.height;
-                const MAX_SIZE = 1920; 
+                const MAX_SIZE = 1024; 
                 
                 if (width > height) {
                     if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
@@ -162,7 +162,7 @@ analyzeBtn.addEventListener('click', async (e) => {
                 canvas.toBlob(blob => {
                     URL.revokeObjectURL(img.src);
                     resolve(new File([blob], file.name, { type: 'image/jpeg' }));
-                }, 'image/jpeg', 0.85);
+                }, 'image/jpeg', 0.75);
             };
             img.onerror = () => reject(new Error("Error carregant la imatge per redimensionar"));
             img.src = URL.createObjectURL(file);
@@ -191,31 +191,29 @@ analyzeBtn.addEventListener('click', async (e) => {
             body: formData
         });
         
-        const contentType = response.headers.get("content-type");
         if (!response.ok) {
-            let errorMsg = 'Server error';
-            try {
-                if (contentType && contentType.includes("application/json")) {
-                    const errData = await response.json();
-                    errorMsg = errData.error || errorMsg;
-                } else {
-                    const text = await response.text();
-                    console.error("Non-JSON Error Response:", text);
-                    errorMsg = `Status ${response.status}: Rebut HTML/Text en lloc de JSON. Possible error de configuració de Firebase.`;
-                }
-            } catch (e) {
-                errorMsg = `Error processant resposta: ${response.status}`;
-            }
-            throw new Error(errorMsg);
+            const errText = await response.text();
+            throw new Error(`Server error (${response.status}): ${errText}`);
         }
+
+        const rawText = await response.text();
+        console.log("Raw response received. Length:", rawText.length);
         
-        if (contentType && contentType.includes("application/json")) {
-            const result = await response.json();
+        try {
+            // Robust cleaning: Find the first '{' and last '}'
+            const startIdx = rawText.indexOf('{');
+            const endIdx = rawText.lastIndexOf('}');
+            
+            if (startIdx === -1 || endIdx === -1) {
+                throw new Error("No s'ha trobat un bloc JSON vàlid a la resposta.");
+            }
+            
+            const jsonText = rawText.substring(startIdx, endIdx + 1);
+            const result = JSON.parse(jsonText);
             displayResults(result);
-        } else {
-            const text = await response.text();
-            console.error("Unexpected response format:", text);
-            throw new Error("La resposta del servidor no és JSON vàlid. Contacta amb l'administrador.");
+        } catch (parseError) {
+            console.error("JSON Parse Error:", parseError, "Raw Text:", rawText);
+            throw new Error("Error interpretant les dades de la IA. La resposta no té el format correcte.");
         }
     } catch (error) {
         console.error("Analysis error:", error);
